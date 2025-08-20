@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚀 Chat App - Ứng dụng Chat Trực Tuyến
 
-## Getting Started
+Ứng dụng chat thời gian thực được xây dựng với Next.js, TypeScript, Firebase và Tailwind CSS.
 
-First, run the development server:
+## ✨ Tính Năng
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- 🔐 **Đăng nhập Google** - Xác thực an toàn với Firebase Auth
+- 💬 **Chat thời gian thực** - Tin nhắn được đồng bộ ngay lập tức
+- 📷 **Gửi ảnh** - Upload và chia sẻ hình ảnh
+- 🎤 **Tin nhắn thoại** - Ghi âm và gửi tin nhắn giọng nói
+- 👤 **Trạng thái online/offline** - Theo dõi người dùng đang hoạt động
+- 📱 **Responsive** - Tương thích với mọi thiết bị
+- 🔔 **Thông báo push** (sẵn sàng để tích hợp)
+
+## 🛠️ Công Nghệ Sử Dụng
+
+- **Frontend**: Next.js 15, React, TypeScript
+- **Styling**: Tailwind CSS
+- **Backend**: Firebase (miễn phí)
+  - Authentication (Google OAuth)
+  - Firestore Database
+  - Cloud Messaging
+- **File Storage**: Cloudinary (miễn phí 25GB/tháng)
+- **Icons**: Lucide React
+- **Notifications**: React Hot Toast
+
+## 🚀 Bắt Đầu
+
+### 1. Thiết lập Firebase
+
+1. Truy cập [Firebase Console](https://console.firebase.google.com/)
+2. Tạo project mới
+3. Kích hoạt Authentication và chọn Google làm provider
+4. Tạo Firestore Database (chế độ test)
+5. ❌ **KHÔNG cần kích hoạt Storage** (sử dụng Cloudinary thay thế)
+6. Sao chép config Firebase
+
+### 2. Thiết lập Cloudinary (Miễn phí)
+
+1. Truy cập [Cloudinary](https://cloudinary.com/) và đăng ký miễn phí
+2. Vào Settings > Upload presets
+3. Tạo upload preset mới với mode "Unsigned"
+4. Sao chép Cloud Name và Upload Preset Name
+
+### 3. Cấu hình Environment Variables
+
+Cập nhật file `.env.local` với thông tin Firebase và Cloudinary:
+
+```env
+# Firebase Configuration (chỉ cần Authentication và Firestore)
+NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key_here
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+
+# Cloudinary Configuration (miễn phí 25GB/tháng)
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your_cloud_name
+NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your_upload_preset
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 4. Cài đặt và chạy
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# Cài đặt dependencies (đã cài sẵn)
+npm install
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Chạy development server
+npm run dev
+```
 
-## Learn More
+Mở [http://localhost:3000](http://localhost:3000) để xem ứng dụng.
 
-To learn more about Next.js, take a look at the following resources:
+## 📝 Firebase Security Rules
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Firestore Rules (chỉ cần Firestore, không cần Storage)
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cho phép đọc/ghi tin nhắn khi đã đăng nhập
+    match /messages/{messageId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Cho phép đọc/ghi thông tin user
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 💰 Chi Phí Sử Dụng (Hoàn toàn miễn phí!)
 
-## Deploy on Vercel
+### Firebase (Miễn phí)
+- **Authentication**: Unlimited users
+- **Firestore**: 1GB storage, 50,000 reads/day, 20,000 writes/day
+- **Cloud Messaging**: Unlimited
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Cloudinary (Miễn phí)
+- **Storage**: 25GB
+- **Bandwidth**: 25GB/tháng
+- **Transformations**: 25,000/tháng
+- **Upload**: Unlimited
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🎯 Cách Sử Dụng
+
+1. **Đăng nhập**: Click "Đăng nhập với Google"
+2. **Gửi tin nhắn**: Nhập text và nhấn Send
+3. **Gửi ảnh**: Click icon ảnh và chọn file
+4. **Ghi âm**: Giữ icon mic để ghi âm, thả ra để gửi
+5. **Đăng xuất**: Click icon logout ở góc phải
+
+⭐️ **Lưu ý**: 
+- Bạn cần thiết lập Firebase config (chỉ Auth + Firestore) trước khi sử dụng
+- Thiết lập Cloudinary để upload ảnh/âm thanh miễn phí
+- Tất cả dịch vụ đều có gói miễn phí hào phóng!
